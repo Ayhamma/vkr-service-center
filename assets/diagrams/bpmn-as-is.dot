@@ -1,0 +1,51 @@
+digraph ASIS {
+  rankdir=LR; newrank=true; graph [fontname="DejaVu Sans", fontsize=14, nodesep=0.35, ranksep=0.45, pad=0.3, label="BPMN, AS-IS: ремонт устройства и закрытие смены (текущий процесс)", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#333333", width=1.6];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#333333", arrowsize=0.7];
+  subgraph cluster_client {
+    a0 [style=invis, shape=point, width=0]; label="Клиент"; style=filled; fillcolor="#F4F4F4"; color="#999999"; labeljust=l;
+    c_s [shape=circle, label="", width=0.3, style=filled, fillcolor="#E8F5E9", color="#2E7D32"];
+    c1 [label="Сдать устройство"];
+    c2 [label="Ждать без\nинформации"];
+    c3 [label="Позвонить:\n«Готово ли?»\n(4–6 звонков в день)", fillcolor="#FDECEA", color="#C62828"];
+    c4 [label="Забрать устройство,\nоплатить"];
+    c_e [shape=circle, label="", width=0.3, penwidth=3, style=filled, fillcolor="#FFEBEE", color="#B71C1C"];
+  }
+  subgraph cluster_recv {
+    a1 [style=invis, shape=point, width=0]; label="Приёмщик"; style=filled; fillcolor="#F7FAFF"; color="#999999"; labeljust=l;
+    r1 [label="Оформить заказ\nв HelloClient\n(статус «Принят»),\nвыдать чек"];
+    r2 [label="Передать\nустройство инженеру"];
+    r3 [label="Принять звонок,\nспросить инженера,\nперезвонить", fillcolor="#FDECEA", color="#C62828"];
+    r4 [label="Выдать устройство,\nгарантия в HelloClient\n(статус «Выдан»)"];
+    r5 [label="Повторно внести ремонт\nи оплату в Google-таблицу", fillcolor="#FDECEA", color="#C62828"];
+    r6 [label="Закрыть смену: касса,\nзарплата %, долги —\nвручную формулами", fillcolor="#FDECEA", color="#C62828"];
+  }
+  subgraph cluster_eng {
+    a2 [style=invis, shape=point, width=0]; label="Инженер"; style=filled; fillcolor="#FFFDF5"; color="#999999"; labeljust=l;
+    e1 [label="Диагностика"];
+    g1 [shape=diamond, label="Нужна\nдеталь?", width=0.9, height=0.9, fixedsize=true];
+    e2 [label="Заказать деталь у\nпоставщика (звонок,\nмессенджер); в таблицу —\nлишь сумма расхода", fillcolor="#FDECEA", color="#C62828"];
+    e3 [label="Ремонт"];
+    e4 [label="Сообщить приёмщику\nустно о готовности"];
+    g2 [shape=diamond, label="×", width=0.5, height=0.5, fixedsize=true];
+  }
+  subgraph cluster_sup {
+    a3 [style=invis, shape=point, width=0]; label="Поставщик"; style=filled; fillcolor="#F9F5FF"; color="#999999"; labeljust=l;
+    s1 [label="Доставить деталь\n(2–3 часа)"];
+  }
+  subgraph cluster_data {
+    a4 [style=invis, shape=point, width=0]; label="Данные"; style=filled; fillcolor="#FFFFFF"; color="#999999"; labeljust=l;
+    hc [shape=cylinder, label="HelloClient\n(статусы только\n«Принят» и «Выдан»)", fillcolor="#ECEFF1"];
+    gs [shape=cylinder, label="Google-таблица смены\n(лист на каждый день;\nзапчасти — только сумма)", fillcolor="#ECEFF1"];
+  }
+  c_s -> c1 -> r1 -> r2 -> e1 -> g1;
+  g1 -> g2 [label="нет", tailport=s, headport=s]; g1 -> e2 [label="да"];
+  e2 -> s1 -> g2; g2 -> e3 -> e4 -> r4;
+  c1 -> c2 -> c3; c3 -> r3 [style=dashed, arrowhead=empty, label="звонок"];
+  r3 -> c2 [style=dashed, arrowhead=empty, label="«ещё не готово»", constraint=false];
+  r4 -> c4 -> c_e; r4 -> r5 -> r6;
+  r4 -> hc [style=dotted, arrowhead=none];
+  r5 -> gs [style=dotted, arrowhead=none]; r6 -> gs [style=dotted, arrowhead=none];
+  {rank=same; a0; a1; a2; a3; a4;}
+  a0 -> a1 -> a3 -> a2 -> a4 [style=invis];
+}

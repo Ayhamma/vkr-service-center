@@ -1,0 +1,52 @@
+digraph TOBE {
+  rankdir=LR; newrank=true; graph [fontname="DejaVu Sans", fontsize=14, nodesep=0.35, ranksep=0.45, pad=0.3, label="BPMN, TO-BE: ремонт устройства и закрытие смены с разрабатываемой системой", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#333333", width=1.6];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#333333", arrowsize=0.7];
+  subgraph cluster_client {
+    a0 [style=invis, shape=point, width=0]; label="Клиент"; style=filled; fillcolor="#F4F4F4"; color="#999999"; labeljust=l;
+    c_s [shape=circle, label="", width=0.3, style=filled, fillcolor="#E8F5E9", color="#2E7D32"];
+    c1 [label="Сдать устройство"];
+    c2 [label="Подписаться на бота\nпо QR-коду из чека"];
+    c3 [label="Получать уведомления:\n«Диагностика», «Ждём деталь»,\n«Готов» (без звонков)", fillcolor="#E8F5E9", color="#2E7D32"];
+    c4 [label="Забрать устройство,\nоплатить"];
+    c_e [shape=circle, label="", width=0.3, penwidth=3, style=filled, fillcolor="#FFEBEE", color="#B71C1C"];
+  }
+  subgraph cluster_recv {
+    a1 [style=invis, shape=point, width=0]; label="Приёмщик"; style=filled; fillcolor="#F7FAFF"; color="#999999"; labeljust=l;
+    r1 [label="Оформить приём\n(FR-01): чек с номером\nи QR-кодом бота", fillcolor="#E3F2FD", color="#1565C0"];
+    r4 [label="Выдать устройство,\nпринять оплату,\nгарантийный талон (FR-06)", fillcolor="#E3F2FD", color="#1565C0"];
+    r6 [label="Закрыть смену: сверить\nкассу с автоотчётом (FR-07)", fillcolor="#E3F2FD", color="#1565C0"];
+  }
+  subgraph cluster_eng {
+    a2 [style=invis, shape=point, width=0]; label="Инженер"; style=filled; fillcolor="#FFFDF5"; color="#999999"; labeljust=l;
+    e1 [label="Взять в работу: кнопка\n«Диагностика» в боте (FR-02)", fillcolor="#E3F2FD", color="#1565C0"];
+    g1 [shape=diamond, label="Нужна\nдеталь?", width=0.9, height=0.9, fixedsize=true];
+    e2 [label="Заказ детали в боте:\nпоставщик, цена (FR-05);\nстатус «Ждём деталь»", fillcolor="#E3F2FD", color="#1565C0"];
+    e2b [label="Отметить\n«Деталь получена»"];
+    g2 [shape=diamond, label="×", width=0.5, height=0.5, fixedsize=true];
+    e3 [label="Ремонт"];
+    e4 [label="Кнопка «Готов»\n(FR-02)", fillcolor="#E3F2FD", color="#1565C0"];
+  }
+  subgraph cluster_sup {
+    a3 [style=invis, shape=point, width=0]; label="Поставщик"; style=filled; fillcolor="#F9F5FF"; color="#999999"; labeljust=l;
+    s1 [label="Доставить деталь\n(2–3 часа)"];
+  }
+  subgraph cluster_sys {
+    a4 [style=invis, shape=point, width=0]; label="Система"; style=filled; fillcolor="#EEF5EE"; color="#999999"; labeljust=l;
+    y1 [label="Отправить уведомление\nв Telegram (FR-04)", shape=box, style="filled", fillcolor="#C8E6C9", color="#2E7D32"];
+    y2 [label="Учесть стоимость детали\nв заказе и долг\nпоставщику (FR-08)", style="filled", fillcolor="#C8E6C9", color="#2E7D32"];
+    y3 [label="Сформировать отчёт смены:\nкасса, доходы, расходы,\nзарплата %, долги (FR-07, FR-08)", style="filled", fillcolor="#C8E6C9", color="#2E7D32"];
+    db [shape=cylinder, label="Единая БД\n(заказы, история статусов,\nзапчасти, смены)", fillcolor="#ECEFF1"];
+  }
+  c_s -> c1 -> r1 -> e1 -> g1;
+  g1 -> e2 [label="да"]; g1 -> g2 [label="нет", tailport=s, headport=s];
+  e2 -> s1 -> e2b -> g2; g2 -> e3 -> e4 -> r4;
+  r1 -> c2 [style=dashed, arrowhead=empty, label="чек"]; c2 -> c3;
+  e1 -> y1 [style=dashed, arrowhead=empty]; e2 -> y1 [style=dashed, arrowhead=empty]; e4 -> y1 [style=dashed, arrowhead=empty];
+  y1 -> c3 [style=dashed, arrowhead=empty, label="Telegram"];
+  e2 -> y2 [style=dashed, arrowhead=empty];
+  r4 -> c4 -> c_e; r4 -> r6; r6 -> y3 [dir=back, style=dashed, arrowhead=empty, arrowtail=empty];
+  y2 -> db [style=dotted, arrowhead=none]; y3 -> db [style=dotted, arrowhead=none];
+  {rank=same; a0; a1; a2; a3; a4;}
+  a0 -> a1 -> a2 -> a3 -> a4 [style=invis];
+}

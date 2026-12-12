@@ -1,0 +1,34 @@
+digraph UC {
+  rankdir=LR; graph [fontname="DejaVu Sans", fontsize=12, nodesep=0.22, ranksep=1.1, pad=0.3, splines=true];
+  node [fontname="DejaVu Sans", fontsize=11]; edge [arrowhead=none, color="#444444"];
+  recv [shape=plaintext, label="👤\nПриёмщик"];
+  eng [shape=plaintext, label="👤\nИнженер"];
+  owner [shape=plaintext, label="👤\nРуководитель"];
+  client [shape=plaintext, label="👤\nКлиент"];
+  tg [shape=plaintext, label="⚙\nTelegram\n(внешняя система)"];
+  subgraph cluster_sys { label="Система учёта сервисного центра"; style=rounded; color="#333333"; fontsize=13;
+    node [shape=ellipse, style=filled, fillcolor="#EEF3FB", color="#3B6BB5", width=3.1];
+    uc1 [label="Принять устройство,\nоформить квитанцию (FR-01)"];
+    uc2 [label="Изменить статус ремонта\n(FR-02)"];
+    uc3 [label="Заказать запчасть\nпод ремонт (FR-05)"];
+    uc4 [label="Выдать устройство,\nоформить гарантию (FR-06)"];
+    uc7 [label="Сформировать\nотчёт смены (FR-07)"];
+    uc8 [label="Рассчитать зарплату\nи долги (FR-08)"];
+    uc9 [label="Настроить статусы,\nправила, пользователей (FR-09)"];
+    uc5 [label="Узнать статус\nпо номеру квитанции (FR-03)"];
+    uc6 [label="Получить уведомление\nо смене статуса (FR-04)"];
+    {rank=same; uc1; uc4; uc7; uc8; uc9;}
+    {rank=same; uc2; uc3;}
+    {rank=same; uc5; uc6;}
+  }
+  recv -> uc1; recv -> uc4; recv -> uc7; recv -> uc2;
+  eng -> uc2; eng -> uc3;
+  owner -> uc7; owner -> uc8; owner -> uc9;
+  uc5 -> client [dir=none]; uc6 -> client [dir=none];
+  uc6 -> tg [style=dashed, arrowhead=vee, label="отправка", fontsize=9, constraint=false];
+  uc4 -> uc8 [style=dashed, arrowhead=vee, xlabel="«include»", fontsize=9, constraint=false];
+  uc2 -> uc6 [style=dashed, arrowhead=vee, label="«include»", fontsize=9];
+  uc3 -> uc2 [style=dashed, arrowhead=vee, xlabel="«include»", fontsize=9, constraint=false];
+  uc1 -> uc2 [style=invis]; uc2 -> uc5 [style=invis];
+  client -> tg [style=invis];
+}
