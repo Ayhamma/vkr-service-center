@@ -1,0 +1,99 @@
+erDiagram
+    CLIENT ||--o{ REPAIR_ORDER : "сдаёт"
+    DEVICE_MODEL ||--o{ REPAIR_ORDER : "модель"
+    EMPLOYEE ||--o{ REPAIR_ORDER : "принял / ремонтирует"
+    REPAIR_ORDER ||--o{ STATUS_HISTORY : "история статусов"
+    ORDER_STATUS ||--o{ STATUS_HISTORY : "статус"
+    REPAIR_ORDER ||--o{ ORDER_WORK : "работы"
+    WORK_TYPE ||--o{ ORDER_WORK : "вид работ"
+    REPAIR_ORDER ||--o{ PART_ORDER : "запчасти"
+    SUPPLIER ||--o{ PART_ORDER : "поставщик"
+    REPAIR_ORDER ||--o{ PAYMENT : "оплата"
+    SHIFT ||--o{ PAYMENT : "в смену"
+    SHIFT ||--o{ CASH_OPERATION : "расходы, внесения"
+    SHIFT ||--o{ SHIFT_EMPLOYEE : "состав смены"
+    EMPLOYEE ||--o{ SHIFT_EMPLOYEE : "работал"
+    EMPLOYEE ||--o{ DEBT : "долг сотруднику"
+    SUPPLIER ||--o{ DEBT : "долг поставщику"
+    PAYROLL_RULE ||--o{ EMPLOYEE : "правило оплаты"
+
+    CLIENT { int id PK
+      string name
+      string phone
+      bigint telegram_chat_id
+      bool consent_pd }
+    REPAIR_ORDER { int id PK
+      string receipt_no UK
+      int client_id FK
+      int model_id FK
+      string defect
+      int receiver_id FK
+      int engineer_id FK
+      int status_id FK
+      decimal agreed_price
+      datetime accepted_at
+      datetime issued_at
+      date warranty_until }
+    ORDER_STATUS { int id PK
+      string name
+      bool notify_client
+      int sort }
+    STATUS_HISTORY { int id PK
+      int order_id FK
+      int status_id FK
+      int changed_by FK
+      datetime changed_at
+      string comment }
+    ORDER_WORK { int id PK
+      int order_id FK
+      int work_type_id FK
+      decimal price }
+    PART_ORDER { int id PK
+      int order_id FK
+      int supplier_id FK
+      string part_name
+      decimal cost
+      string state
+      bool on_credit }
+    PAYMENT { int id PK
+      int order_id FK
+      int shift_id FK
+      decimal amount
+      string method
+      string income_type }
+    SHIFT { int id PK
+      date shift_date
+      decimal cash_open
+      decimal cash_close
+      bool closed }
+    CASH_OPERATION { int id PK
+      int shift_id FK
+      string kind
+      decimal amount
+      string comment }
+    EMPLOYEE { int id PK
+      string name
+      string role
+      int rule_id FK }
+    SHIFT_EMPLOYEE { int shift_id FK
+      int employee_id FK
+      string role_in_shift }
+    PAYROLL_RULE { int id PK
+      string name
+      decimal repair_percent
+      decimal fixed_per_shift }
+    DEBT { int id PK
+      string creditor_type
+      int creditor_id
+      decimal amount
+      bool paid }
+    SUPPLIER { int id PK
+      string name
+      string phone }
+    DEVICE_MODEL { int id PK
+      string brand
+      string name
+      string category }
+    WORK_TYPE { int id PK
+      string name
+      decimal base_price }
