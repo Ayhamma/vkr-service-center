@@ -10,7 +10,12 @@ sequenceDiagram
     И->>B: Нажать «Готов» в карточке заказа №1234
     B->>A: PATCH /orders/1234/status status=Готов (токен сотрудника)
     A->>A: Проверить роль и допустимость перехода (NFR-02)
-    A->>D: Транзакция: UPDATE order, INSERT status_history, INSERT outbox
+    A->>D: Транзакция: UPDATE order, INSERT status_history
+    alt клиент подписан и для статуса включена отправка (FR-04)
+        A->>D: В той же транзакции INSERT outbox
+    else отправка выключена (например, статус «Выдан») или клиент не подписан
+        Note over A,D: событие не создаётся, клиент сообщение не получает
+    end
     A-->>B: 200 OK
     B-->>И: «Статус изменён»
     loop каждые 5 секунд

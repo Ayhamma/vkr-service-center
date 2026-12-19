@@ -33,7 +33,7 @@ digraph TOBE {
   }
   subgraph cluster_sys {
     a4 [style=invis, shape=point, width=0]; label="Система"; style=filled; fillcolor="#EEF5EE"; color="#999999"; labeljust=l;
-    y1 [label="Отправить уведомление\nв Telegram (FR-04)", shape=box, style="filled", fillcolor="#C8E6C9", color="#2E7D32"];
+    y1 [label="Отправить уведомление в Telegram (FR-04),\nесли клиент подписан и для статуса\nвключена отправка (не для «Выдан»)", shape=box, style="filled", fillcolor="#C8E6C9", color="#2E7D32"];
     y2 [label="Учесть стоимость детали\nв заказе и долг\nпоставщику (FR-08)", style="filled", fillcolor="#C8E6C9", color="#2E7D32"];
     y3 [label="Сформировать отчёт смены:\nкасса, доходы, расходы,\nзарплата %, долги (FR-07, FR-08)", style="filled", fillcolor="#C8E6C9", color="#2E7D32"];
     db [shape=cylinder, label="Единая БД\n(заказы, история статусов,\nзапчасти, смены)", fillcolor="#ECEFF1"];
