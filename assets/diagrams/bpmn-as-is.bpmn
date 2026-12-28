@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Defs" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:collaboration id="Collab">
+<bpmn:participant id="Pool_Client" name="Клиент" processRef="P_Pool_Client"/>
+<bpmn:participant id="Pool_SC" name="Сервисный центр" processRef="P_Pool_SC"/>
+<bpmn:participant id="Pool_Sup" name="Поставщик запчастей"/>
+<bpmn:messageFlow id="M_C_Hand_R_Start" name="устройство" sourceRef="C_Hand" targetRef="R_Start"/>
+<bpmn:messageFlow id="M_C_Call_R_Calls" name="звонок" sourceRef="C_Call" targetRef="R_Calls"/>
+<bpmn:messageFlow id="M_R_Calls_C_Call" name="«ещё не готово»" sourceRef="R_Calls" targetRef="C_Call"/>
+<bpmn:messageFlow id="M_R_Give_C_Take" name="устройство,
+гарантия" sourceRef="R_Give" targetRef="C_Take"/>
+<bpmn:messageFlow id="M_E_Order_Pool_Sup" name="заказ" sourceRef="E_Order" targetRef="Pool_Sup"/>
+<bpmn:messageFlow id="M_Pool_Sup_E_Got" name="деталь" sourceRef="Pool_Sup" targetRef="E_Got"/>
+</bpmn:collaboration>
+<bpmn:process id="P_Pool_Client" isExecutable="false">
+<bpmn:startEvent id="C_Start" name="Нужен ремонт"><bpmn:outgoing>F_C_Start_C_Hand</bpmn:outgoing></bpmn:startEvent>
+<bpmn:task id="C_Hand" name="Сдать устройство"><bpmn:incoming>F_C_Start_C_Hand</bpmn:incoming><bpmn:outgoing>F_C_Hand_C_Call</bpmn:outgoing></bpmn:task>
+<bpmn:task id="C_Call" name="Звонить в сервис: «Готово ли?»"><bpmn:incoming>F_C_Hand_C_Call</bpmn:incoming><bpmn:outgoing>F_C_Call_C_Take</bpmn:outgoing><bpmn:standardLoopCharacteristics/></bpmn:task>
+<bpmn:task id="C_Take" name="Забрать устройство, оплатить"><bpmn:incoming>F_C_Call_C_Take</bpmn:incoming><bpmn:outgoing>F_C_Take_C_End</bpmn:outgoing></bpmn:task>
+<bpmn:endEvent id="C_End" name="Устройство получено"><bpmn:incoming>F_C_Take_C_End</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="F_C_Start_C_Hand" name="" sourceRef="C_Start" targetRef="C_Hand"/>
+<bpmn:sequenceFlow id="F_C_Hand_C_Call" name="" sourceRef="C_Hand" targetRef="C_Call"/>
+<bpmn:sequenceFlow id="F_C_Call_C_Take" name="" sourceRef="C_Call" targetRef="C_Take"/>
+<bpmn:sequenceFlow id="F_C_Take_C_End" name="" sourceRef="C_Take" targetRef="C_End"/>
+</bpmn:process>
+<bpmn:process id="P_Pool_SC" isExecutable="false">
+<bpmn:laneSet>
+<bpmn:lane id="Lane_Recv" name="Приёмщик">
+<bpmn:flowNodeRef>R_Start</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_Order</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_Pass</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_Split</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_Calls</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_Join</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_Give</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_Table</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_Close</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>R_End</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="Lane_Eng" name="Инженер">
+<bpmn:flowNodeRef>E_Diag</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>E_G1</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>E_Order</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>E_Got</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>E_G2</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>E_Fix</bpmn:flowNodeRef>
+</bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="R_Start" name="Устройство сдано"><bpmn:outgoing>F_R_Start_R_Order</bpmn:outgoing><bpmn:messageEventDefinition id="MED_R_Start"/></bpmn:startEvent>
+<bpmn:task id="R_Order" name="Оформить заказ в HelloClient («Принят»), чек"><bpmn:incoming>F_R_Start_R_Order</bpmn:incoming><bpmn:outgoing>F_R_Order_R_Pass</bpmn:outgoing><bpmn:dataOutputAssociation id="A_R_Order_DS_HC1"><bpmn:targetRef>DS_HC1</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:task>
+<bpmn:task id="R_Pass" name="Передать устройство инженеру"><bpmn:incoming>F_R_Order_R_Pass</bpmn:incoming><bpmn:outgoing>F_R_Pass_R_Split</bpmn:outgoing></bpmn:task>
+<bpmn:parallelGateway id="R_Split" name=""><bpmn:incoming>F_R_Pass_R_Split</bpmn:incoming><bpmn:outgoing>F_R_Split_R_Calls</bpmn:outgoing><bpmn:outgoing>F_R_Split_E_Diag</bpmn:outgoing></bpmn:parallelGateway>
+<bpmn:task id="R_Calls" name="Отвечать на звонки: спросить инженера, перезвонить"><bpmn:incoming>F_R_Split_R_Calls</bpmn:incoming><bpmn:outgoing>F_R_Calls_R_Join</bpmn:outgoing><bpmn:standardLoopCharacteristics/></bpmn:task>
+<bpmn:parallelGateway id="R_Join" name=""><bpmn:incoming>F_R_Calls_R_Join</bpmn:incoming><bpmn:incoming>F_E_Fix_R_Join</bpmn:incoming><bpmn:outgoing>F_R_Join_R_Give</bpmn:outgoing></bpmn:parallelGateway>
+<bpmn:task id="R_Give" name="Выдать устройство, принять оплату («Выдан»), гарантия"><bpmn:incoming>F_R_Join_R_Give</bpmn:incoming><bpmn:outgoing>F_R_Give_R_Table</bpmn:outgoing><bpmn:dataOutputAssociation id="A_R_Give_DS_HC2"><bpmn:targetRef>DS_HC2</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:task>
+<bpmn:task id="R_Table" name="Повторно внести ремонт и оплату в Google-таблицу"><bpmn:incoming>F_R_Give_R_Table</bpmn:incoming><bpmn:outgoing>F_R_Table_R_Close</bpmn:outgoing><bpmn:dataOutputAssociation id="A_R_Table_DS_GS"><bpmn:targetRef>DS_GS</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:task>
+<bpmn:task id="R_Close" name="Вручную рассчитать кассу, зарплату, долги; закрыть смену"><bpmn:incoming>F_R_Table_R_Close</bpmn:incoming><bpmn:outgoing>F_R_Close_R_End</bpmn:outgoing><bpmn:dataOutputAssociation id="A_R_Close_DS_GS"><bpmn:targetRef>DS_GS</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:task>
+<bpmn:endEvent id="R_End" name="Смена закрыта"><bpmn:incoming>F_R_Close_R_End</bpmn:incoming></bpmn:endEvent>
+<bpmn:dataStoreReference id="DS_HC1" name="HelloClient" dataStoreRef="DS_HelloClient"></bpmn:dataStoreReference>
+<bpmn:dataStoreReference id="DS_HC2" name="HelloClient" dataStoreRef="DS_HelloClient"></bpmn:dataStoreReference>
+<bpmn:dataStoreReference id="DS_GS" name="Google-таблица смены" dataStoreRef="DS_Google_таблица_смены"></bpmn:dataStoreReference>
+<bpmn:task id="E_Diag" name="Провести диагностику"><bpmn:incoming>F_R_Split_E_Diag</bpmn:incoming><bpmn:outgoing>F_E_Diag_E_G1</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="E_G1" name="Нужна запчасть?"><bpmn:incoming>F_E_Diag_E_G1</bpmn:incoming><bpmn:outgoing>F_E_G1_E_Order</bpmn:outgoing><bpmn:outgoing>F_E_G1_E_G2</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:sendTask id="E_Order" name="Заказать деталь у поставщика (звонок)"><bpmn:incoming>F_E_G1_E_Order</bpmn:incoming><bpmn:outgoing>F_E_Order_E_Got</bpmn:outgoing></bpmn:sendTask>
+<bpmn:intermediateCatchEvent id="E_Got" name="Деталь доставлена"><bpmn:incoming>F_E_Order_E_Got</bpmn:incoming><bpmn:outgoing>F_E_Got_E_G2</bpmn:outgoing><bpmn:messageEventDefinition id="MED_E_Got"/></bpmn:intermediateCatchEvent>
+<bpmn:exclusiveGateway id="E_G2" name=""><bpmn:incoming>F_E_Got_E_G2</bpmn:incoming><bpmn:incoming>F_E_G1_E_G2</bpmn:incoming><bpmn:outgoing>F_E_G2_E_Fix</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="E_Fix" name="Отремонтировать устройство"><bpmn:incoming>F_E_G2_E_Fix</bpmn:incoming><bpmn:outgoing>F_E_Fix_R_Join</bpmn:outgoing></bpmn:task>
+<bpmn:sequenceFlow id="F_R_Start_R_Order" name="" sourceRef="R_Start" targetRef="R_Order"/>
+<bpmn:sequenceFlow id="F_R_Order_R_Pass" name="" sourceRef="R_Order" targetRef="R_Pass"/>
+<bpmn:sequenceFlow id="F_R_Pass_R_Split" name="" sourceRef="R_Pass" targetRef="R_Split"/>
+<bpmn:sequenceFlow id="F_R_Split_R_Calls" name="" sourceRef="R_Split" targetRef="R_Calls"/>
+<bpmn:sequenceFlow id="F_R_Split_E_Diag" name="" sourceRef="R_Split" targetRef="E_Diag"/>
+<bpmn:sequenceFlow id="F_R_Calls_R_Join" name="" sourceRef="R_Calls" targetRef="R_Join"/>
+<bpmn:sequenceFlow id="F_E_Diag_E_G1" name="" sourceRef="E_Diag" targetRef="E_G1"/>
+<bpmn:sequenceFlow id="F_E_G1_E_Order" name="да" sourceRef="E_G1" targetRef="E_Order"/>
+<bpmn:sequenceFlow id="F_E_Order_E_Got" name="" sourceRef="E_Order" targetRef="E_Got"/>
+<bpmn:sequenceFlow id="F_E_Got_E_G2" name="" sourceRef="E_Got" targetRef="E_G2"/>
+<bpmn:sequenceFlow id="F_E_G1_E_G2" name="нет" sourceRef="E_G1" targetRef="E_G2"/>
+<bpmn:sequenceFlow id="F_E_G2_E_Fix" name="" sourceRef="E_G2" targetRef="E_Fix"/>
+<bpmn:sequenceFlow id="F_E_Fix_R_Join" name="" sourceRef="E_Fix" targetRef="R_Join"/>
+<bpmn:sequenceFlow id="F_R_Join_R_Give" name="" sourceRef="R_Join" targetRef="R_Give"/>
+<bpmn:sequenceFlow id="F_R_Give_R_Table" name="" sourceRef="R_Give" targetRef="R_Table"/>
+<bpmn:sequenceFlow id="F_R_Table_R_Close" name="" sourceRef="R_Table" targetRef="R_Close"/>
+<bpmn:sequenceFlow id="F_R_Close_R_End" name="" sourceRef="R_Close" targetRef="R_End"/>
+</bpmn:process>
+<bpmn:dataStore id="DS_Google_таблица_смены" name="Google-таблица смены"/>
+<bpmn:dataStore id="DS_HelloClient" name="HelloClient"/>
+<bpmndi:BPMNDiagram id="Diagram"><bpmndi:BPMNPlane id="Plane" bpmnElement="Collab">
+<bpmndi:BPMNShape id="Pool_Client_di" bpmnElement="Pool_Client" isHorizontal="true"><dc:Bounds x="0" y="0" width="2430.0" height="150"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Pool_SC_di" bpmnElement="Pool_SC" isHorizontal="true"><dc:Bounds x="0" y="200" width="2430.0" height="460"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_Recv_di" bpmnElement="Lane_Recv" isHorizontal="true"><dc:Bounds x="30" y="200" width="2400.0" height="250"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_Eng_di" bpmnElement="Lane_Eng" isHorizontal="true"><dc:Bounds x="30" y="450" width="2400.0" height="210"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Pool_Sup_di" bpmnElement="Pool_Sup" isHorizontal="true"><dc:Bounds x="0" y="720" width="2430.0" height="60"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="C_Start_di" bpmnElement="C_Start"><dc:Bounds x="99.5" y="57.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="52.5" y="97.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="C_Hand_di" bpmnElement="C_Hand"><dc:Bounds x="170.0" y="39.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="C_Call_di" bpmnElement="C_Call" bioc:fill="#FDECEA" bioc:stroke="#C62828" color:background-color="#FDECEA" color:border-color="#C62828"><dc:Bounds x="920.0" y="39.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="C_Take_di" bpmnElement="C_Take"><dc:Bounds x="1820.0" y="39.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="C_End_di" bpmnElement="C_End"><dc:Bounds x="2012.0" y="57.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1965.0" y="97.0" width="130" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Start_di" bpmnElement="R_Start"><dc:Bounds x="212.0" y="347.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="165.0" y="387.0" width="130" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Order_di" bpmnElement="R_Order"><dc:Bounds x="320.0" y="329.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Pass_di" bpmnElement="R_Pass"><dc:Bounds x="470.0" y="329.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Split_di" bpmnElement="R_Split"><dc:Bounds x="655.0" y="340.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="615.0" y="320.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Calls_di" bpmnElement="R_Calls" bioc:fill="#FDECEA" bioc:stroke="#C62828" color:background-color="#FDECEA" color:border-color="#C62828"><dc:Bounds x="920.0" y="329.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Join_di" bpmnElement="R_Join"><dc:Bounds x="1705.0" y="340.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1665.0" y="320.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Give_di" bpmnElement="R_Give"><dc:Bounds x="1820.0" y="329.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Table_di" bpmnElement="R_Table" bioc:fill="#FDECEA" bioc:stroke="#C62828" color:background-color="#FDECEA" color:border-color="#C62828"><dc:Bounds x="1970.0" y="329.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_Close_di" bpmnElement="R_Close" bioc:fill="#FDECEA" bioc:stroke="#C62828" color:background-color="#FDECEA" color:border-color="#C62828"><dc:Bounds x="2120.0" y="329.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="R_End_di" bpmnElement="R_End"><dc:Bounds x="2312.0" y="347.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2265.0" y="387.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="DS_HC1_di" bpmnElement="DS_HC1"><dc:Bounds x="355.0" y="237.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="315.0" y="217.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="DS_HC2_di" bpmnElement="DS_HC2"><dc:Bounds x="1787.5" y="237.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1747.5" y="217.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="DS_GS_di" bpmnElement="DS_GS"><dc:Bounds x="2080.0" y="237.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2040.0" y="217.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E_Diag_di" bpmnElement="E_Diag"><dc:Bounds x="770.0" y="534.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E_G1_di" bpmnElement="E_G1" isMarkerVisible="true"><dc:Bounds x="955.0" y="545.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="915.0" y="599.0" width="130" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E_Order_di" bpmnElement="E_Order" bioc:fill="#FDECEA" bioc:stroke="#C62828" color:background-color="#FDECEA" color:border-color="#C62828"><dc:Bounds x="1070.0" y="534.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E_Got_di" bpmnElement="E_Got"><dc:Bounds x="1262.0" y="552.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1215.0" y="518.0" width="130" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E_G2_di" bpmnElement="E_G2" isMarkerVisible="true"><dc:Bounds x="1405.0" y="545.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1365.0" y="525.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="E_Fix_di" bpmnElement="E_Fix"><dc:Bounds x="1520.0" y="534.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="F_C_Start_C_Hand_di" bpmnElement="F_C_Start_C_Hand"><di:waypoint x="135.5" y="75.0"/><di:waypoint x="170.0" y="75.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_C_Hand_C_Call_di" bpmnElement="F_C_Hand_C_Call"><di:waypoint x="290.0" y="75.0"/><di:waypoint x="920.0" y="75.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_C_Call_C_Take_di" bpmnElement="F_C_Call_C_Take"><di:waypoint x="1040.0" y="75.0"/><di:waypoint x="1820.0" y="75.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_C_Take_C_End_di" bpmnElement="F_C_Take_C_End"><di:waypoint x="1940.0" y="75.0"/><di:waypoint x="2012.0" y="75.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Start_R_Order_di" bpmnElement="F_R_Start_R_Order"><di:waypoint x="248.0" y="365.0"/><di:waypoint x="320.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Order_R_Pass_di" bpmnElement="F_R_Order_R_Pass"><di:waypoint x="440.0" y="365.0"/><di:waypoint x="470.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Pass_R_Split_di" bpmnElement="F_R_Pass_R_Split"><di:waypoint x="590.0" y="365.0"/><di:waypoint x="655.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Split_R_Calls_di" bpmnElement="F_R_Split_R_Calls"><di:waypoint x="705.0" y="365.0"/><di:waypoint x="920.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Split_E_Diag_di" bpmnElement="F_R_Split_E_Diag"><di:waypoint x="680.0" y="390.0"/><di:waypoint x="680.0" y="570.0"/><di:waypoint x="770.0" y="570.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Calls_R_Join_di" bpmnElement="F_R_Calls_R_Join"><di:waypoint x="1040.0" y="365.0"/><di:waypoint x="1705.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_E_Diag_E_G1_di" bpmnElement="F_E_Diag_E_G1"><di:waypoint x="890.0" y="570.0"/><di:waypoint x="955.0" y="570.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_E_G1_E_Order_di" bpmnElement="F_E_G1_E_Order"><di:waypoint x="1005.0" y="570.0"/><di:waypoint x="1070.0" y="570.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_E_Order_E_Got_di" bpmnElement="F_E_Order_E_Got"><di:waypoint x="1190.0" y="570.0"/><di:waypoint x="1262.0" y="570.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_E_Got_E_G2_di" bpmnElement="F_E_Got_E_G2"><di:waypoint x="1298.0" y="570.0"/><di:waypoint x="1405.0" y="570.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_E_G1_E_G2_di" bpmnElement="F_E_G1_E_G2"><di:waypoint x="980.0" y="545.0"/><di:waypoint x="980.0" y="480"/><di:waypoint x="1430.0" y="480"/><di:waypoint x="1430.0" y="545.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_E_G2_E_Fix_di" bpmnElement="F_E_G2_E_Fix"><di:waypoint x="1455.0" y="570.0"/><di:waypoint x="1520.0" y="570.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_E_Fix_R_Join_di" bpmnElement="F_E_Fix_R_Join"><di:waypoint x="1640.0" y="570.0"/><di:waypoint x="1730.0" y="570.0"/><di:waypoint x="1730.0" y="390.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Join_R_Give_di" bpmnElement="F_R_Join_R_Give"><di:waypoint x="1755.0" y="365.0"/><di:waypoint x="1820.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Give_R_Table_di" bpmnElement="F_R_Give_R_Table"><di:waypoint x="1940.0" y="365.0"/><di:waypoint x="1970.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Table_R_Close_di" bpmnElement="F_R_Table_R_Close"><di:waypoint x="2090.0" y="365.0"/><di:waypoint x="2120.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Close_R_End_di" bpmnElement="F_R_Close_R_End"><di:waypoint x="2240.0" y="365.0"/><di:waypoint x="2312.0" y="365.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_C_Hand_R_Start_di" bpmnElement="M_C_Hand_R_Start"><di:waypoint x="230.0" y="111.0"/><di:waypoint x="230.0" y="347.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_C_Call_R_Calls_di" bpmnElement="M_C_Call_R_Calls"><di:waypoint x="955.0" y="111.0"/><di:waypoint x="955.0" y="329.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_R_Calls_C_Call_di" bpmnElement="M_R_Calls_C_Call"><di:waypoint x="1005.0" y="329.0"/><di:waypoint x="1005.0" y="111.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_R_Give_C_Take_di" bpmnElement="M_R_Give_C_Take"><di:waypoint x="1880.0" y="329.0"/><di:waypoint x="1880.0" y="111.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_E_Order_Pool_Sup_di" bpmnElement="M_E_Order_Pool_Sup"><di:waypoint x="1130.0" y="606.0"/><di:waypoint x="1130.0" y="720"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_Pool_Sup_E_Got_di" bpmnElement="M_Pool_Sup_E_Got"><di:waypoint x="1280.0" y="720"/><di:waypoint x="1280.0" y="588.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="A_R_Order_DS_HC1_di" bpmnElement="A_R_Order_DS_HC1"><di:waypoint x="380.0" y="329.0"/><di:waypoint x="380.0" y="287.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="A_R_Give_DS_HC2_di" bpmnElement="A_R_Give_DS_HC2"><di:waypoint x="1880.0" y="329.0"/><di:waypoint x="1812.5" y="287.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="A_R_Table_DS_GS_di" bpmnElement="A_R_Table_DS_GS"><di:waypoint x="2030.0" y="329.0"/><di:waypoint x="2105.0" y="287.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="A_R_Close_DS_GS_di" bpmnElement="A_R_Close_DS_GS"><di:waypoint x="2180.0" y="329.0"/><di:waypoint x="2105.0" y="287.0"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>
