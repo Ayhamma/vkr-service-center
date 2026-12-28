@@ -1,0 +1,39 @@
+sequenceDiagram
+    autonumber
+    actor И as Инженер
+    participant B as Telegram-бот
+    participant A as Серверное приложение (API)
+    participant H as HelloClient API
+    participant D as PostgreSQL
+    participant Q as Очередь уведомлений
+    participant T as Telegram Bot API
+    actor К as Клиент
+    И->>B: Нажать «Готов» в карточке заказа №1234
+    B->>A: PATCH /orders/1234/status status=Готов, version=7 (токен сотрудника)
+    A->>A: Проверить роль, переход и версию заказа (NFR-02, NFR-04)
+    A->>H: PUT /orders/{hc_id}/status/v1
+    alt HelloClient доступен
+        H-->>A: 204
+    else недоступен или 429
+        A->>D: Отложить запись в очередь операций (NFR-07)
+    end
+    A->>D: Транзакция: UPDATE order (version+1), INSERT status_history
+    alt клиент подписан и для статуса включена отправка (FR-04)
+        A->>D: В той же транзакции INSERT outbox
+    else отправка выключена (например, статус «Выдан») или клиент не подписан
+        Note over A,D: событие не создаётся, клиент сообщение не получает
+    end
+    A-->>B: 200 OK
+    B-->>И: «Статус изменён»
+    loop каждые 5 секунд
+        Q->>D: Выбрать неотправленные события
+    end
+    Q->>T: sendMessage(chat_id клиента, «Ваш iPhone готов, можно забирать»)
+    alt доставлено
+        T-->>Q: ok
+        Q->>D: отметить отправленным
+        T-->>К: Сообщение в Telegram
+    else ошибка сети
+        T-->>Q: error
+        Q->>D: попытка +1, повтор позже (NFR-04)
+    end

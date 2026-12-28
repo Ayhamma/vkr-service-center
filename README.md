@@ -36,10 +36,29 @@
 
 ## Проект
 
-**Тема:**
+**Тема:** Разработка клиент-серверной информационной системы автоматизации бизнес-процессов сервисного центра по ремонту цифровой техники.
 
-**Участники:**
+**Участники:** Маатук Айхам ([@Ayhamma](https://github.com/Ayhamma)), группа K3421, ФПИн ИТМО.
 
-**Проблема:**
+**Проблема:** в сервисном центре приём и выдача ведутся в CRM HelloClient, а касса, зарплата и долги – в отдельной Google-таблице. Каждый ремонт вводится дважды, статус в CRM меняется только при приёме и выдаче, поэтому клиенты звонят 4–6 раз в день, а смена закрывается вручную по формулам.
 
-**Ожидаемый результат:**
+**Решение:** надстройка над HelloClient через его REST API. Приём и выдача остаются в CRM; новая система добавляет Telegram-бота (уведомления клиентам, смена статуса инженером), заказ запчастей под ремонт, отчёт смены, расчёт зарплаты и долгов по правилам сервиса П1–П6.
+
+**Ожидаемый результат:** сокращение звонков о статусе с 4–6 до 1–2 в день, отказ от двойного ввода, автоматическое закрытие смены; эффект подтверждается сравнением показателей до и после внедрения.
+
+## Материалы
+
+| Этап | Материал | PR |
+|---|---|---|
+| ЛР 2 – обоснование темы | [docs/research/report.md](https://github.com/Ayhamma/vkr-service-center/blob/s7-lab2/docs/research/report.md) | [#1](https://github.com/Ayhamma/vkr-service-center/pull/1) |
+| ЛР 3 – проектирование | [docs/design/report.md](https://github.com/Ayhamma/vkr-service-center/blob/s7-lab3/docs/design/report.md) | [#2](https://github.com/Ayhamma/vkr-service-center/pull/2) |
+| Итоговый отчёт 7 семестра | [PDF](docs/results/report.pdf) · [DOCX](docs/results/report.docx) | [#3](https://github.com/Ayhamma/vkr-service-center/pull/3) |
+| Тезисы | [PDF](docs/results/thesis.pdf) | #3 |
+| Презентация | [PDF](docs/results/presentation.pdf) | #3 |
+| Диаграммы | [assets/diagrams/](assets/diagrams/) (BPMN 2.0 – файлы `.bpmn`, открываются в bpmn.io) | #3 |
+
+Актуальные версии документов – в этом репозитории (ветка `s7-report`); копии на Google Диске обновляются из него.
+
+## Стек (план реализации, 8 семестр)
+
+Python (FastAPI), PostgreSQL, React, Telegram-бот (aiogram), интеграция с HelloClient Public API, Docker Compose.

@@ -1,0 +1,168 @@
+erDiagram
+    CLIENT ||--o{ REPAIR_ORDER : "сдаёт"
+    DEVICE_MODEL ||--o{ REPAIR_ORDER : "модель"
+    EMPLOYEE ||--o{ REPAIR_ORDER : "принял / ремонтирует"
+    REPAIR_ORDER ||--o{ STATUS_HISTORY : "история статусов"
+    ORDER_STATUS ||--o{ STATUS_HISTORY : "статус"
+    REPAIR_ORDER ||--o{ ORDER_WORK : "работы"
+    WORK_TYPE ||--o{ ORDER_WORK : "вид работ"
+    REPAIR_ORDER ||--o{ PART_ORDER : "запчасти (одна или несколько)"
+    SUPPLIER ||--o{ PART_ORDER : "поставщик"
+    REPAIR_ORDER ||--o{ PAYMENT : "оплата"
+    SHIFT ||--o{ PAYMENT : "в смену"
+    ACCOUNT ||--o{ PAYMENT : "нал / карта / р/с"
+    SHIFT ||--o{ CASH_OPERATION : "расход, изъятие, внесение"
+    ACCOUNT ||--o{ CASH_OPERATION : "счёт"
+    SHIFT ||--o{ SHIFT_BALANCE : "остатки"
+    ACCOUNT ||--o{ SHIFT_BALANCE : "по счёту"
+    SHIFT ||--o{ SHIFT_EMPLOYEE : "состав смены"
+    EMPLOYEE ||--o{ SHIFT_EMPLOYEE : "работал"
+    PAYROLL_RULE ||--o{ RULE_VERSION : "версии правила"
+    RULE_VERSION ||--o{ SHIFT_RATE : "ставки по составу смены"
+    EMPLOYEE ||--o{ EMPLOYEE_RULE : "назначение правила"
+    PAYROLL_RULE ||--o{ EMPLOYEE_RULE : "правило"
+    EMPLOYEE ||--o{ SALARY_ACCRUAL : "начисления"
+    SHIFT ||--o{ SALARY_ACCRUAL : "в смене"
+    RULE_VERSION ||--o{ SALARY_ACCRUAL : "по версии"
+    REPAIR_ORDER |o--o{ SALARY_ACCRUAL : "за ремонт (П1)"
+    SALARY_ACCRUAL |o--o| DEBT : "создаёт долг (П4)"
+    PART_ORDER |o--o| DEBT : "покупка в долг"
+    DEBT ||--o{ DEBT_REPAYMENT : "частичные погашения"
+    SHIFT ||--o{ DEBT_REPAYMENT : "в смене"
+    ACCOUNT ||--o{ DEBT_REPAYMENT : "со счёта"
+    REPAIR_ORDER ||--o{ NOTIFICATION_OUTBOX : "уведомления"
+
+    CLIENT { int id PK
+      int hc_contact_id UK
+      string name
+      string phone
+      bigint telegram_chat_id
+      bool consent_pd }
+    REPAIR_ORDER { int id PK
+      int hc_order_id UK
+      string receipt_no UK
+      int client_id FK
+      int model_id FK
+      string defect
+      int receiver_id FK
+      int engineer_id FK
+      int status_id FK
+      decimal agreed_price
+      datetime accepted_at
+      datetime issued_at
+      date warranty_until
+      int version "блокировка"
+    }
+    ORDER_STATUS { int id PK
+      int hc_status_id UK
+      string name
+      bool notify_client
+      int sort }
+    STATUS_HISTORY { int id PK
+      int order_id FK
+      int status_id FK
+      int changed_by FK
+      datetime changed_at
+      string comment }
+    ORDER_WORK { int id PK
+      int order_id FK
+      int work_type_id FK
+      decimal price }
+    PART_ORDER { int id PK
+      int order_id FK
+      int supplier_id FK
+      string part_name
+      decimal cost
+      decimal delivery_cost
+      string pay_mode "сразу / в долг"
+      datetime ordered_at
+      datetime received_at }
+    PAYMENT { int id PK
+      int hc_payment_id UK
+      int order_id FK
+      int shift_id FK
+      int account_id FK
+      decimal amount
+      string income_type
+      int extra_percent_emp FK "П3"
+      decimal extra_percent "П3" }
+    ACCOUNT { int id PK
+      string name "касса, р/с"
+      string kind "cash / bank" }
+    SHIFT { int id PK
+      date shift_date
+      string staff_set "состав"
+      bool closed
+      datetime closed_at }
+    SHIFT_BALANCE { int shift_id FK
+      int account_id FK
+      decimal opening
+      decimal closing }
+    CASH_OPERATION { int id PK
+      int shift_id FK
+      int account_id FK
+      string kind "расход, изъятие, внесение, стратег."
+      decimal amount
+      string comment }
+    EMPLOYEE { int id PK
+      string name
+      string role }
+    SHIFT_EMPLOYEE { int shift_id FK
+      int employee_id FK
+      string role_in_shift }
+    PAYROLL_RULE { int id PK
+      string name
+      string kind "процент / ставка" }
+    RULE_VERSION { int id PK
+      int rule_id FK
+      date valid_from
+      date valid_to
+      decimal repair_percent }
+    SHIFT_RATE { int version_id FK
+      string staff_set
+      string role_in_shift
+      decimal rate }
+    EMPLOYEE_RULE { int employee_id FK
+      int rule_id FK
+      date valid_from
+      date valid_to }
+    SALARY_ACCRUAL { int id PK
+      int employee_id FK
+      int shift_id FK
+      int version_id FK
+      int order_id FK
+      string basis "П1, П2, П3"
+      decimal base_amount
+      decimal amount
+      datetime created_at }
+    DEBT { int id PK
+      string party_type "сотрудник, поставщик, клиент"
+      int party_id
+      int accrual_id FK
+      int part_order_id FK
+      decimal amount
+      int opened_shift_id FK
+      string state "открыт / закрыт" }
+    DEBT_REPAYMENT { int id PK
+      int debt_id FK
+      int shift_id FK
+      int account_id FK
+      decimal amount
+      datetime paid_at }
+    NOTIFICATION_OUTBOX { int id PK
+      int order_id FK
+      int status_id FK
+      string state
+      int attempts
+      datetime next_try_at
+      string idempotency_key UK }
+    SUPPLIER { int id PK
+      string name
+      string phone }
+    DEVICE_MODEL { int id PK
+      string brand
+      string name
+      string category }
+    WORK_TYPE { int id PK
+      string name
+      decimal base_price }

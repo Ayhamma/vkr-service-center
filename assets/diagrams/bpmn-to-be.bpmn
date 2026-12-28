@@ -50,6 +50,7 @@
 </bpmn:lane>
 <bpmn:lane id="Lane_Sys" name="Система учёта
 (разрабатываемая)">
+<bpmn:flowNodeRef>S_Import</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>S_Part</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>S_G3</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>S_Send</bpmn:flowNodeRef>
@@ -58,26 +59,29 @@
 </bpmn:lane>
 </bpmn:laneSet>
 <bpmn:startEvent id="R_Start" name="Устройство сдано"><bpmn:outgoing>F_R_Start_R_Order</bpmn:outgoing><bpmn:messageEventDefinition id="MED_R_Start"/></bpmn:startEvent>
-<bpmn:task id="R_Order" name="Оформить приём: чек с номером и QR-кодом (FR-01)"><bpmn:incoming>F_R_Start_R_Order</bpmn:incoming><bpmn:outgoing>F_R_Order_E_Diag</bpmn:outgoing></bpmn:task>
-<bpmn:task id="R_Give" name="Выдать устройство, принять оплату, гарантия (FR-06)"><bpmn:incoming>F_S_G4_R_Give</bpmn:incoming><bpmn:outgoing>F_R_Give_S_Report</bpmn:outgoing></bpmn:task>
+<bpmn:task id="R_Order" name="Оформить приём в HelloClient: чек с QR-кодом"><bpmn:incoming>F_R_Start_R_Order</bpmn:incoming><bpmn:outgoing>F_R_Order_S_Import</bpmn:outgoing><bpmn:dataOutputAssociation id="A_R_Order_DS_HC"><bpmn:targetRef>DS_HC</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:task>
+<bpmn:task id="R_Give" name="Выдать устройство в HelloClient, принять оплату"><bpmn:incoming>F_S_G4_R_Give</bpmn:incoming><bpmn:outgoing>F_R_Give_S_Report</bpmn:outgoing></bpmn:task>
 <bpmn:task id="R_Close" name="Сверить кассу с автоотчётом, закрыть смену"><bpmn:incoming>F_S_Report_R_Close</bpmn:incoming><bpmn:outgoing>F_R_Close_R_End</bpmn:outgoing></bpmn:task>
 <bpmn:endEvent id="R_End" name="Смена закрыта"><bpmn:incoming>F_R_Close_R_End</bpmn:incoming></bpmn:endEvent>
-<bpmn:task id="E_Diag" name="Взять в работу: «Диагностика» в боте (FR-02)"><bpmn:incoming>F_R_Order_E_Diag</bpmn:incoming><bpmn:outgoing>F_E_Diag_E_G1</bpmn:outgoing></bpmn:task>
+<bpmn:task id="E_Diag" name="Статус «Диагностика» в боте (FR-02)"><bpmn:incoming>F_S_Import_E_Diag</bpmn:incoming><bpmn:outgoing>F_E_Diag_E_G1</bpmn:outgoing></bpmn:task>
 <bpmn:exclusiveGateway id="E_G1" name="Нужна запчасть?"><bpmn:incoming>F_E_Diag_E_G1</bpmn:incoming><bpmn:outgoing>F_E_G1_E_Order</bpmn:outgoing><bpmn:outgoing>F_E_G1_E_G2</bpmn:outgoing></bpmn:exclusiveGateway>
 <bpmn:sendTask id="E_Order" name="Заказать деталь из карточки ремонта (FR-05)"><bpmn:incoming>F_E_G1_E_Order</bpmn:incoming><bpmn:outgoing>F_E_Order_S_Part</bpmn:outgoing></bpmn:sendTask>
 <bpmn:intermediateCatchEvent id="E_Got" name="Деталь доставлена"><bpmn:incoming>F_S_Part_E_Got</bpmn:incoming><bpmn:outgoing>F_E_Got_E_G2</bpmn:outgoing><bpmn:messageEventDefinition id="MED_E_Got"/></bpmn:intermediateCatchEvent>
 <bpmn:exclusiveGateway id="E_G2" name=""><bpmn:incoming>F_E_Got_E_G2</bpmn:incoming><bpmn:incoming>F_E_G1_E_G2</bpmn:incoming><bpmn:outgoing>F_E_G2_E_Fix</bpmn:outgoing></bpmn:exclusiveGateway>
 <bpmn:task id="E_Fix" name="Отремонтировать устройство"><bpmn:incoming>F_E_G2_E_Fix</bpmn:incoming><bpmn:outgoing>F_E_Fix_E_Ready</bpmn:outgoing></bpmn:task>
 <bpmn:task id="E_Ready" name="Нажать «Готов» в боте (FR-02)"><bpmn:incoming>F_E_Fix_E_Ready</bpmn:incoming><bpmn:outgoing>F_E_Ready_S_G3</bpmn:outgoing></bpmn:task>
+<bpmn:serviceTask id="S_Import" name="Получить заказ из HelloClient по API (FR-01)"><bpmn:incoming>F_R_Order_S_Import</bpmn:incoming><bpmn:outgoing>F_S_Import_E_Diag</bpmn:outgoing></bpmn:serviceTask>
 <bpmn:serviceTask id="S_Part" name="Учесть цену детали в заказе и долг поставщику (FR-08)"><bpmn:incoming>F_E_Order_S_Part</bpmn:incoming><bpmn:outgoing>F_S_Part_E_Got</bpmn:outgoing><bpmn:dataOutputAssociation id="A_S_Part_DS_DB1"><bpmn:targetRef>DS_DB1</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:serviceTask>
 <bpmn:exclusiveGateway id="S_G3" name="Клиент подписан и для статуса включена отправка?"><bpmn:incoming>F_E_Ready_S_G3</bpmn:incoming><bpmn:outgoing>F_S_G3_S_Send</bpmn:outgoing><bpmn:outgoing>F_S_G3_S_G4</bpmn:outgoing></bpmn:exclusiveGateway>
 <bpmn:sendTask id="S_Send" name="Отправить уведомление в Telegram (FR-04)"><bpmn:incoming>F_S_G3_S_Send</bpmn:incoming><bpmn:outgoing>F_S_Send_S_G4</bpmn:outgoing></bpmn:sendTask>
 <bpmn:exclusiveGateway id="S_G4" name=""><bpmn:incoming>F_S_Send_S_G4</bpmn:incoming><bpmn:incoming>F_S_G3_S_G4</bpmn:incoming><bpmn:outgoing>F_S_G4_R_Give</bpmn:outgoing></bpmn:exclusiveGateway>
-<bpmn:serviceTask id="S_Report" name="Сформировать отчёт смены (FR-07, FR-08)"><bpmn:incoming>F_R_Give_S_Report</bpmn:incoming><bpmn:outgoing>F_S_Report_R_Close</bpmn:outgoing><bpmn:dataOutputAssociation id="A_S_Report_DS_DB2"><bpmn:targetRef>DS_DB2</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:serviceTask>
+<bpmn:serviceTask id="S_Report" name="Получить оплату по API, отчёт смены (FR-06–08)"><bpmn:incoming>F_R_Give_S_Report</bpmn:incoming><bpmn:outgoing>F_S_Report_R_Close</bpmn:outgoing><bpmn:dataOutputAssociation id="A_S_Report_DS_DB2"><bpmn:targetRef>DS_DB2</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:serviceTask>
+<bpmn:dataStoreReference id="DS_HC" name="HelloClient" dataStoreRef="DS_HelloClient"></bpmn:dataStoreReference>
 <bpmn:dataStoreReference id="DS_DB1" name="База данных" dataStoreRef="DS_База_данных"></bpmn:dataStoreReference>
 <bpmn:dataStoreReference id="DS_DB2" name="База данных" dataStoreRef="DS_База_данных"></bpmn:dataStoreReference>
 <bpmn:sequenceFlow id="F_R_Start_R_Order" name="" sourceRef="R_Start" targetRef="R_Order"/>
-<bpmn:sequenceFlow id="F_R_Order_E_Diag" name="" sourceRef="R_Order" targetRef="E_Diag"/>
+<bpmn:sequenceFlow id="F_R_Order_S_Import" name="" sourceRef="R_Order" targetRef="S_Import"/>
+<bpmn:sequenceFlow id="F_S_Import_E_Diag" name="" sourceRef="S_Import" targetRef="E_Diag"/>
 <bpmn:sequenceFlow id="F_E_Diag_E_G1" name="" sourceRef="E_Diag" targetRef="E_G1"/>
 <bpmn:sequenceFlow id="F_E_G1_E_Order" name="да" sourceRef="E_G1" targetRef="E_Order"/>
 <bpmn:sequenceFlow id="F_E_Order_S_Part" name="" sourceRef="E_Order" targetRef="S_Part"/>
@@ -95,6 +99,7 @@
 <bpmn:sequenceFlow id="F_S_Report_R_Close" name="" sourceRef="S_Report" targetRef="R_Close"/>
 <bpmn:sequenceFlow id="F_R_Close_R_End" name="" sourceRef="R_Close" targetRef="R_End"/>
 </bpmn:process>
+<bpmn:dataStore id="DS_HelloClient" name="HelloClient"/>
 <bpmn:dataStore id="DS_База_данных" name="База данных"/>
 <bpmndi:BPMNDiagram id="Diagram"><bpmndi:BPMNPlane id="Plane" bpmnElement="Collab">
 <bpmndi:BPMNShape id="Pool_Client_di" bpmnElement="Pool_Client" isHorizontal="true"><dc:Bounds x="0" y="0" width="2880.0" height="150"/></bpmndi:BPMNShape>
@@ -121,11 +126,13 @@
 <bpmndi:BPMNShape id="E_G2_di" bpmnElement="E_G2" isMarkerVisible="true"><dc:Bounds x="1405.0" y="440.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1365.0" y="420.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="E_Fix_di" bpmnElement="E_Fix"><dc:Bounds x="1520.0" y="429.0" width="120" height="72"/></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="E_Ready_di" bpmnElement="E_Ready" bioc:fill="#E8F5E9" bioc:stroke="#2E7D32" color:background-color="#E8F5E9" color:border-color="#2E7D32"><dc:Bounds x="1670.0" y="429.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="S_Import_di" bpmnElement="S_Import" bioc:fill="#E8F5E9" bioc:stroke="#2E7D32" color:background-color="#E8F5E9" color:border-color="#2E7D32"><dc:Bounds x="470.0" y="609.0" width="120" height="72"/></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="S_Part_di" bpmnElement="S_Part" bioc:fill="#E8F5E9" bioc:stroke="#2E7D32" color:background-color="#E8F5E9" color:border-color="#2E7D32"><dc:Bounds x="1070.0" y="609.0" width="120" height="72"/></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="S_G3_di" bpmnElement="S_G3" isMarkerVisible="true"><dc:Bounds x="1855.0" y="620.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1721.0" y="624.0" width="130" height="42"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="S_Send_di" bpmnElement="S_Send" bioc:fill="#E8F5E9" bioc:stroke="#2E7D32" color:background-color="#E8F5E9" color:border-color="#2E7D32"><dc:Bounds x="1970.0" y="609.0" width="120" height="72"/></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="S_G4_di" bpmnElement="S_G4" isMarkerVisible="true"><dc:Bounds x="2155.0" y="620.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2115.0" y="600.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="S_Report_di" bpmnElement="S_Report" bioc:fill="#E8F5E9" bioc:stroke="#2E7D32" color:background-color="#E8F5E9" color:border-color="#2E7D32"><dc:Bounds x="2420.0" y="609.0" width="120" height="72"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="DS_HC_di" bpmnElement="DS_HC"><dc:Bounds x="280.0" y="195.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="146.0" y="213.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="DS_DB1_di" bpmnElement="DS_DB1"><dc:Bounds x="1105.0" y="705.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="971.0" y="723.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="DS_DB2_di" bpmnElement="DS_DB2"><dc:Bounds x="2455.0" y="705.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2321.0" y="723.0" width="130" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="Ann1_di" bpmnElement="Ann1"><dc:Bounds x="2000.0" y="728" width="250" height="52"/></bpmndi:BPMNShape>
@@ -135,7 +142,8 @@
 <bpmndi:BPMNEdge id="F_C_Note_C_Take_di" bpmnElement="F_C_Note_C_Take"><di:waypoint x="2048.0" y="75.0"/><di:waypoint x="2270.0" y="75.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="F_C_Take_C_End_di" bpmnElement="F_C_Take_C_End"><di:waypoint x="2390.0" y="75.0"/><di:waypoint x="2462.0" y="75.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="F_R_Start_R_Order_di" bpmnElement="F_R_Start_R_Order"><di:waypoint x="248.0" y="285.0"/><di:waypoint x="320.0" y="285.0"/></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="F_R_Order_E_Diag_di" bpmnElement="F_R_Order_E_Diag"><di:waypoint x="440.0" y="285.0"/><di:waypoint x="680.0" y="285.0"/><di:waypoint x="680.0" y="429.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_R_Order_S_Import_di" bpmnElement="F_R_Order_S_Import"><di:waypoint x="440.0" y="285.0"/><di:waypoint x="530.0" y="285.0"/><di:waypoint x="530.0" y="609.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_S_Import_E_Diag_di" bpmnElement="F_S_Import_E_Diag"><di:waypoint x="590.0" y="645.0"/><di:waypoint x="680.0" y="645.0"/><di:waypoint x="680.0" y="501.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="F_E_Diag_E_G1_di" bpmnElement="F_E_Diag_E_G1"><di:waypoint x="740.0" y="465.0"/><di:waypoint x="805.0" y="465.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="F_E_G1_E_Order_di" bpmnElement="F_E_G1_E_Order"><di:waypoint x="855.0" y="465.0"/><di:waypoint x="920.0" y="465.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="F_E_Order_S_Part_di" bpmnElement="F_E_Order_S_Part"><di:waypoint x="1040.0" y="465.0"/><di:waypoint x="1130.0" y="465.0"/><di:waypoint x="1130.0" y="609.0"/></bpmndi:BPMNEdge>
@@ -158,6 +166,7 @@
 <bpmndi:BPMNEdge id="M_R_Give_C_Take_di" bpmnElement="M_R_Give_C_Take"><di:waypoint x="2330.0" y="249.0"/><di:waypoint x="2330.0" y="111.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="M_E_Order_Pool_Sup_di" bpmnElement="M_E_Order_Pool_Sup"><di:waypoint x="960.0" y="501.0"/><di:waypoint x="960.0" y="840"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="M_Pool_Sup_E_Got_di" bpmnElement="M_Pool_Sup_E_Got"><di:waypoint x="1280.0" y="840"/><di:waypoint x="1280.0" y="483.0"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="A_R_Order_DS_HC_di" bpmnElement="A_R_Order_DS_HC"><di:waypoint x="380.0" y="249.0"/><di:waypoint x="305.0" y="245.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="A_S_Part_DS_DB1_di" bpmnElement="A_S_Part_DS_DB1"><di:waypoint x="1130.0" y="681.0"/><di:waypoint x="1130.0" y="705.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="A_S_Report_DS_DB2_di" bpmnElement="A_S_Report_DS_DB2"><di:waypoint x="2480.0" y="681.0"/><di:waypoint x="2480.0" y="705.0"/></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="As_Ann1_di" bpmnElement="As_Ann1"><di:waypoint x="2030.0" y="681.0"/><di:waypoint x="2000.0" y="738"/></bpmndi:BPMNEdge>
