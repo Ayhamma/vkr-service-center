@@ -1,0 +1,31 @@
+digraph C4 {
+  rankdir=TB; graph [fontname="DejaVu Sans", fontsize=13, nodesep=0.5, ranksep=0.75, pad=0.3, label="C4: диаграмма контейнеров системы учёта сервисного центра", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", color="#1F4E8C", fontcolor=white, fillcolor="#2E6BC6", margin="0.2,0.12"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+  client [label="Клиент\n[Person]\nсдаёт устройство,\nузнаёт статус", fillcolor="#0B3D74", shape=box];
+  staff  [label="Приёмщик / Инженер /\nРуководитель\n[Person]", fillcolor="#0B3D74"];
+  tgapi  [label="Telegram Bot API\n[Внешняя система]", fillcolor="#8A8A8A", color="#666666"];
+  subgraph cluster_srv { label="Сервер сервиса или VPS в РФ (Docker Compose, HTTPS)"; style="dashed,rounded"; color="#333333"; fontcolor="#333333";
+    web   [label="Веб-интерфейс сотрудника\n[Container: React, SPA]\nприём, статусы, выдача,\nзапчасти, отчёт смены"];
+    page  [label="Страница статуса\n[Container: HTML]\nстатус по номеру квитанции\nи коду из чека"];
+    api   [label="Серверное приложение\n[Container: Python, FastAPI]\nREST API, бизнес-логика,\nроли и права, расчёт смены"];
+    bot   [label="Telegram-бот\n[Container: Python, aiogram]\nклиент: статус, уведомления;\nинженер: кнопки статусов"];
+    queue [label="Очередь уведомлений\n[Container: таблица outbox + воркер]\nповтор отправки при сбое"];
+    db    [label="База данных\n[Container: PostgreSQL]\nзаказы, клиенты, смены,\nдолги, журнал действий", shape=cylinder, fillcolor="#1E5AA8"];
+    {rank=same; web; page; bot;}
+    bak   [label="Резервные копии\n[pg_dump по расписанию]", shape=folder, fillcolor="#5B7FB5"];
+  }
+  staff -> web [label="HTTPS, вход\nпо логину"];
+  staff -> bot [label="Telegram\n(инженер)"];
+  client -> page [label="HTTPS"];
+  client -> bot [label="Telegram"];
+  web -> api [label="REST/JSON"];
+  page -> api [label="REST/JSON\n(только чтение)"];
+  bot -> api [label="REST/JSON\n(сервисный токен)"];
+  api -> db [label="SQL"];
+  api -> queue [label="событие\n«статус изменён»"];
+  queue -> bot [label="отправить\nуведомление"];
+  bot -> tgapi [label="HTTPS\n(long polling)"];
+  db -> bak [style=dashed, label="ежедневно"];
+  {rank=same; client; staff;}
+}
